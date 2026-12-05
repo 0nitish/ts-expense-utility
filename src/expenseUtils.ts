@@ -9,7 +9,8 @@ export const createExpense = (title: string, amount: number, category: Category,
     if (amount <= 0 || title.trim() === '') throw new Error("amount 0 ya title empty hai");
     return {
         id: crypto.randomUUID(),
-        title: title, amount: amount,
+        title: title,
+        amount: amount,
         category: category,
         date: new Date().toISOString().slice(0, 10),
         notes: notes ?? "Note is Empty"
@@ -29,34 +30,42 @@ export const filterByCategory = (expenses: Expense[], category: Category | "all"
 //    Hint: byCategory ko pehle { food: 0, travel: 0, bills: 0, shopping: 0, other: 0 } se initialize karo
 export const calculateSummary = (expenses: Expense[]): ExpenseSummery => {
 
-    const byCategory = { food: 0, travel: 0, bills: 0, shopping: 0, other: 0 };
+    const byCategory: Record<Category, number> = { food: 0, travel: 0, bills: 0, shopping: 0, other: 0 };
+    let totalAmount = 0;
     for (const expense of expenses) {
-        switch (expense.category) {
-            case "food": byCategory.food += 1;
-                break;
-            case "travel": byCategory.travel += 1;
-                break;
-            case "bills": byCategory.bills += 1;
 
-                break;
+        totalAmount += expense.amount;
+        byCategory[expense.category] += expense.amount;
 
-            case "shopping": byCategory.shopping += 1;
-                break;
-            case "other": byCategory.other += 1;
-                break;
-            default: {
-                byCategory.food += 1;
-                byCategory.travel += 1;
-                byCategory.bills += 1;
-                byCategory.shopping += 1;
-                byCategory.other += 1;
-            }
-        }
     }
-    const totalAmount = expenses.reduce((accu, exp) => accu + exp.amount, 0);
-    return { totalAmount: totalAmount, count: expenses.length, byCategory: byCategory }
+
+    return { totalAmount: totalAmount, count: expenses.length, byCategory: byCategory };
 }
 
 // 4. `formatCurrency` — amount (number) le aur "₹1,250.00" format mein string return kare
 //    Hint: `₹${amount.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
 export const formatCurrency = (amount: number): string => `₹${amount}`;
+
+
+// AI-generated code (AUDIT THIS!)
+export const splitExpense = (totalAmount: number, peopleCount: number): number[] => {
+    if (totalAmount <= 0 || !Number.isFinite(totalAmount)) {
+        throw new Error("Total amount 0 se bada hona chahiye.");
+    }
+    if (peopleCount <= 0 || !Number.isInteger(peopleCount)) {
+        throw new Error("People count kam se kam 1 (whole number) hona chahiye.");
+    }
+
+    const totalPaise = Math.round(totalAmount * 100);
+    const basePaise = Math.floor(totalPaise / peopleCount);
+    let remainder = totalPaise % peopleCount;
+
+    const result: number[] = [];
+    for (let i = 0; i < peopleCount; i++) {
+        const sharePaise = basePaise + (remainder > 0 ? 1 : 0);
+        if (remainder > 0) remainder--;
+        result.push(sharePaise / 100);
+    }
+
+    return result;
+};
