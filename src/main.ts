@@ -1,74 +1,132 @@
-import { calculateSummary, createExpense, filterByCategory, formatCurrency } from './expenseUtils.ts';
-import type { Expense } from './types.ts';
+import { calculateSummary, filterByCategory, formatCurrency } from './expenseUtils.ts';
+import { getExpenses, addExpense, deleteExpense, sortExpenses, type SortBy, type ActionResult } from './expenseStore.ts';
 
-const expenses: Expense[] = [
-  {
-    id: "exp-101",
-    title: "Zomato Dinner Order",
-    amount: 450,
-    category: "food",
-    date: "2026-12-03",
-    notes: "Paneer tikka and butter naan",
-  },
-  {
-    id: "exp-102",
-    title: "Uber Cab to Railway Station",
-    amount: 320,
-    category: "travel",
-    date: "2026-12-02",
-  },
-  {
-    id: "exp-103",
-    title: "Electricity Bill",
-    amount: 1850,
-    category: "bills",
-    date: "2026-12-01",
-    notes: "November month bill",
-  },
-  {
-    id: "exp-104",
-    title: "Winter Jacket",
-    amount: 2499,
-    category: "shopping",
-    date: "2026-11-29",
-    notes: "Ordered from Myntra",
-  },
-  {
-    id: "exp-105",
-    title: "Morning Chai & Snacks",
-    amount: 80,
-    category: "food",
-    date: "2026-11-28",
-  },
-  {
-    id: "exp-106",
-    title: "Mobile Recharge",
-    amount: 299,
-    category: "bills",
-    date: "2026-11-25",
-    notes: "Jio 28 days plan",
-  },
-  {
-    id: "exp-107",
-    title: "Gift for Friend",
-    amount: 750,
-    category: "other",
-    date: "2026-11-22",
-    notes: "Birthday gift",
-  },
-  {
-    id: "exp-108",
-    title: "Train Ticket Booking",
-    amount: 1120,
-    category: "travel",
-    date: "2026-11-20",
-    notes: "IRCTC 3AC ticket",
-  },
-];
+import type { Expense, Category } from './types.ts';
+import "./style.css"
 
-console.log("summery-> ", calculateSummary(expenses));
-console.log(`filterByCategory -> ${filterByCategory(expenses, "bills")} \n`);
-console.log(`formatCurrency -> ${formatCurrency(599)} \n`);
+const expenseForm = document.querySelector<HTMLFormElement>("#expense-form");
+const inputTitle = document.querySelector<HTMLInputElement>("#title");
+const inputAmount = document.querySelector<HTMLInputElement>("#amount");
+const inputNotes = document.querySelector<HTMLInputElement>("#notes");
+const selectCategory = document.querySelector<HTMLSelectElement>("#category");
+const selectFilterCategory = document.querySelector<HTMLSelectElement>("#filter-category");
+const selectSortBy = document.querySelector<HTMLSelectElement>("#sort-by");
+const formError = document.querySelector<HTMLParagraphElement>("#form-error");
+const emptyState = document.querySelector<HTMLParagraphElement>("#empty-state");
+const summeryGrid = document.querySelector<HTMLDivElement>("#summary-grid");
+const expenseList = document.querySelector<HTMLUListElement>("#expense-list");
 
-const expense = createExpense("Ant Esports Mouse", 549, "shopping");
-console.log(`->createExpense -> ${expense}`);
+if (!expenseForm || !inputTitle
+  || !inputAmount || !inputNotes
+  || !selectCategory || !selectFilterCategory
+  || !selectSortBy || !formError
+  || !emptyState || !summeryGrid
+  || !expenseList
+) throw new Error("Missing DOM element");
+
+
+
+let expenses: Expense[] = getExpenses();
+let selectedCategory: Category | "all" = "all";
+let selectedSort: SortBy = "date-desc";
+
+const render = (): void => {
+
+
+  const filtered = filterByCategory(expenses, selectedCategory);
+  const visibleExpenses = sortExpenses(filtered, selectedSort);
+
+  let { totalAmount, count } = calculateSummary(visibleExpenses);
+  summeryGrid.textContent = `Total Amount: ${formatCurrency(totalAmount)}\n Total Count: ${count}`;
+
+  expenseList.textContent = "";
+
+  if (visibleExpenses.length === 0)
+    emptyState.style.display = "block"
+  else {
+    emptyState.style.display = "none";
+    visibleExpenses.forEach((exp) => {
+      const li = document.createElement("li");
+
+      li.textContent = `Title: ${exp.title}\nAmount: ${formatCurrency(exp.amount)}\n\nNote: ${exp.notes}\nCategory: ${exp.category}\nDate: ${exp.date}`;
+
+      const delButton = document.createElement("button");
+      delButton.type = "button";
+      delButton.dataset.deleteId = exp.id;
+      delButton.textContent = "Delete";
+      li.appendChild(delButton);
+
+      expenseList.appendChild(li);
+
+
+
+
+    });
+  }
+
+}
+
+
+
+
+expenseForm.addEventListener("submit", (ev) => {
+  ev.preventDefault();
+
+  const title = inputTitle.value.trim();
+  const amount = Number(inputAmount.value);
+  const category = selectCategory.value as Category;
+  const notes = inputNotes.value.trim() || undefined;
+
+  if (!title || !Number.isFinite(amount) || amount <= 0) {
+    formError.textContent = "title and amount must be valid";
+    return;
+  }
+  const result: ActionResult<Expense[]> = addExpense(title, amount, category, notes);
+  if (!result.ok) {
+    formError.textContent = result.error;
+  } else {
+    expenses = result.data;
+    formError.textContent = "";
+    expenseForm.reset()
+    render();
+
+
+  }
+
+});
+expenseList.addEventListener("click", (ev) => {
+
+  if (ev.target instanceof HTMLElement && ev.target.closest("button[data-delete-id]")) {
+    const delButton = ev.target;
+
+    const id: string | undefined = delButton.dataset.deleteId;
+    if (id && id.length > 0) {
+
+
+      expenses = deleteExpense(id);
+      render();
+    } else {
+      console.error("failed to delete  expense invalid id");
+    }
+
+
+
+
+  }
+
+});
+selectFilterCategory.addEventListener("change", () => {
+
+  selectedCategory = selectFilterCategory.value.trim() as Category | "all";
+  render();
+}
+);
+selectSortBy.addEventListener("change", () => {
+
+  selectedSort = selectSortBy.value.trim() as SortBy;
+  render();
+
+});
+
+render();
+

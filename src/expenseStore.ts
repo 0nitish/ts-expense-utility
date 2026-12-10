@@ -13,7 +13,8 @@ export type SortBy = "date-desc" | "amount-desc" | "amount-asc";
 
 // Type guard: check karo ki parsed unknown data ek valid Expense[] array hai ya nahi
 export const isExpenseArray = (data: unknown): data is Expense[] => {
-    return Array.isArray(data) && data.every((obj) => obj != null &&
+    return Array.isArray(data) && data.every((obj) => 
+		obj != null &&
         typeof obj === "object" &&
         typeof obj.id === "string" &&
         typeof obj.title === "string" &&
@@ -80,7 +81,7 @@ export const sortExpenses = (expenses: Expense[], sortBy: SortBy): Expense[] => 
     const cpyexpense = [...expenses];
     switch (sortBy) {
         case "date-desc": return cpyexpense.sort((a, b) => b.date.localeCompare(a.date));
-        case "amount-desc": return cpyexpense.sort((a, b) => b.amount - a.amount);
+        case "amount-desc": return cpyexpense.sort((a, b) => a.amount - b.amount);
         case "amount-asc": return cpyexpense.sort((a, b) => b.amount - a.amount);
 
 

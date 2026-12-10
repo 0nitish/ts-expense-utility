@@ -1,13 +1,88 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>day-3-ts-utility</title>
-  </head>
-  <body>
-    <div id="app"></div>
-    <script type="module" src="/src/main.ts"></script>
-  </body>
+
+<head>
+
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Expense Tracker (TS)</title>
+  <link rel="stylesheet" href="./src/style.css">
+  <script type="module" src="./src/main.ts"></script>
+</head>
+
+<body>
+  <header class="app-header">
+
+    <h1>Expense Tracker</h1>
+    <p>Track &amp; filter daily expenses</p>
+  </header>
+  <main class="app-layout">
+    <section>
+      <h2>Add Expense</h2>
+      <form id="expense-form" novalidate>
+
+        <div class="field">
+
+          <label for="title">Title</label>
+          <input id="title" type="text" placeholder="e.g., Chai & Samosa" />
+        </div>
+        <div class="field">
+          <label for="amount">Amount</label>
+          <input type="number" id="amount" placeholder="e.g., 120" />
+        </div>
+
+        <div class="field">
+          <label for="category">Category</label>
+          <select id="category">
+            <option value="food">Food</option>
+            <option value="travel">Travel</option>
+            <option value="bills">Bills</option>
+            <option value="shopping">Shopping</option>
+            <option value="other">Other</option>
+
+          </select>
+        </div>
+        <div class="field">
+
+          <label for="notes">Notes (Optional)</label>
+          <input id="notes" type="text" placeholder="e.g., With friends">
+        </div>
+        <p id="form-error" class="error-msg" aria-live="polite"></p>
+        <button type="submit" class="btn-primary">Add Expense</button>
+      </form>
+    </section>
+    <section>
+      <div id="summary-grid" class="summery-grid"></div>
+      <div class="card">
+        <div class="controls-bar">
+          <select id="filter-category" aria-label="Filter by category">
+            <option value="all">All Categories</option>
+            <option value="food">Food</option>
+            <option value="travel">Travel</option>
+            <option value="bills">Bills</option>
+            <option value="shopping">Shopping</option>
+            <option value="other">Other</option>
+
+          </select>
+
+          <select id="sort-by" aria-label="Sort expense">
+            <option value="date-desc">Newest First</option>
+            <option value="amount-desc">Highest Amount</option>
+            <option value="anount-asc">Lowest Amount</option>
+
+
+          </select>
+        </div>
+        <ul id="expense-list" class="expesne-list"></ul>
+        <p id="empty-state" class="empty-state">No expense found. Add your first one!</p>
+
+      </div>
+
+
+    </section>
+  </main>
+</body>
+
+
+
 </html>
