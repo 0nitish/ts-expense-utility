@@ -64,10 +64,10 @@ export const addExpense = (
 //    - `.filter()` se us `id` ko hatao, `saveToStorage` karo, aur naya array return karo
 export const deleteExpense = (id: string): Expense[] => {
     const filteredExpense = getExpenses().filter((exp) => exp.id != id);
-    if (filteredExpense.length > 0) {
-        saveToStorage(STORAGE_KEY, filteredExpense);
 
-    }
+    saveToStorage(STORAGE_KEY, filteredExpense);
+
+
     return getExpenses();
 
 };

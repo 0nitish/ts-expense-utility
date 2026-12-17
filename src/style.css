@@ -25,6 +25,16 @@
   justify-content: space-between;
   align-items: center;
   gap: 12px;
+  list-style: none;
+  padding: 0;
+  margin-top: 8px;
+
+}
+
+.expense-item>div {
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 16px;
 }
 
 .error-msg {
@@ -38,4 +48,11 @@
 
 li {
   white-space: pre-line;
+}
+
+input[type="button"],
+button {
+  padding: 8px 12px;
+  border-radius: 6px;
+
 }
