@@ -2,7 +2,7 @@ import { calculateSummary, filterByCategory, formatCurrency } from './expenseUti
 import { getExpenses, addExpense, deleteExpense, sortExpenses, type SortBy, type ActionResult } from './expenseStore.ts';
 
 import type { Expense, Category } from './types.ts';
-import "./style.css"
+import "./style.css";
 
 const expenseForm = document.querySelector<HTMLFormElement>("#expense-form");
 const inputTitle = document.querySelector<HTMLInputElement>("#title");
@@ -47,14 +47,24 @@ const render = (): void => {
     emptyState.style.display = "none";
     visibleExpenses.forEach((exp) => {
       const li = document.createElement("li");
+      const divExpenseInfo = document.createElement("div");
+      const divExpenseAction = document.createElement("div");
 
-      li.textContent = `Title: ${exp.title}\nAmount: ${formatCurrency(exp.amount)}\n\nNote: ${exp.notes}\nCategory: ${exp.category}\nDate: ${exp.date}`;
+      li.className = "expense-item";
+      divExpenseAction.className = "expense-action";
+      divExpenseInfo.className = "expense-info";
+
+
+      divExpenseInfo.textContent = `Title: ${exp.title}\nNote: ${exp.notes}\nCategory: ${exp.category}\nDate: ${exp.date}`;
+      divExpenseAction.textContent = `Amount: ${formatCurrency(exp.amount)}`;
 
       const delButton = document.createElement("button");
       delButton.type = "button";
       delButton.dataset.deleteId = exp.id;
       delButton.textContent = "Delete";
-      li.appendChild(delButton);
+      divExpenseAction.appendChild(delButton);
+      li.appendChild(divExpenseInfo);
+      li.appendChild(divExpenseAction)
 
       expenseList.appendChild(li);
 
